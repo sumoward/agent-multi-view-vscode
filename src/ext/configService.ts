@@ -19,6 +19,10 @@ export class ConfigService implements vscode.Disposable {
     this.file = new ConfigFile(path.join(root, CONFIG_DIR, CONFIG_FILENAME), root);
     try {
       this.writeSchema();
+    } catch (e) {
+      log.appendLine(`Could not write the Agent Multi-View schema: ${e}`);
+    }
+    try {
       if (!fs.existsSync(this.file.path)) this.file.writeIfUnchanged(this.config);
       this.config = this.file.reload() ?? this.config;
     } catch (e) {
