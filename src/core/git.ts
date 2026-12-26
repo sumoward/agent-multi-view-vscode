@@ -62,7 +62,8 @@ export function isValidBranchName(branch: string): boolean {
 
 const realpath = (p: string) => {
   try {
-    return fs.realpathSync(p);
+    // native expands Windows 8.3 short names, which git reports in long form.
+    return fs.realpathSync.native(p);
   } catch {
     return undefined;
   }

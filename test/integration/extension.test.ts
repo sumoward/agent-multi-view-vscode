@@ -40,9 +40,10 @@ suite('Agent Multi-View', () => {
   });
 
   test('broadcasts to real shells and flags an approval prompt', async () => {
-    await api.controller().broadcast('read -r -p "Proceed? [y/N]" answer');
+    const ask = process.platform === 'win32' ? 'Read-Host "Proceed? [y/N]"' : 'read -r -p "Proceed? [y/N]" answer';
+    await api.controller().broadcast(ask);
     await until('four waiting quadrants', () => state().waiting === 4);
-    assert.strictEqual(state().panes[0].attention?.prompt, 'Proceed? [y/N]');
+    assert.match(state().panes[0].attention!.prompt, /^Proceed\? \[y\/N\]:?$/);
     await run('jumpToNextWaiting');
     assert.strictEqual(state().focused, 2);
     await run('quickApprove');
