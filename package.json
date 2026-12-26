@@ -1,0 +1,207 @@
+{
+  "name": "agent-multi-view",
+  "displayName": "Agent Multi-View",
+  "description": "Four live agent terminals in one glanceable VS Code view, with approval triage, Git worktrees and an agent-editable JSON config.",
+  "version": "0.1.0",
+  "publisher": "sumoward",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sumoward/agent-multi-view-vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Shells open, but custom and auto-start commands from the workspace config need Workspace Trust."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "agentMultiView",
+          "title": "Agent Multi-View",
+          "icon": "media/toolWindow.svg"
+        }
+      ]
+    },
+    "views": {
+      "agentMultiView": [
+        {
+          "type": "webview",
+          "id": "agentMultiView.view",
+          "name": "Agent Multi-View",
+          "icon": "media/toolWindow.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "agentMultiView.open",
+        "title": "Open Agent Multi-View",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.focusQ1",
+        "title": "Focus Quadrant 1",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.focusQ2",
+        "title": "Focus Quadrant 2",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.focusQ3",
+        "title": "Focus Quadrant 3",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.focusQ4",
+        "title": "Focus Quadrant 4",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.toggleZoom",
+        "title": "Zoom / Restore Focused Quadrant",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.jumpToNextWaiting",
+        "title": "Jump to Next Waiting Quadrant",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.quickApprove",
+        "title": "Quick Approve Waiting Quadrant (y)",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.broadcast",
+        "title": "Broadcast Prompt to Active Quadrants…",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.increaseFont",
+        "title": "Increase Font Size",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.decreaseFont",
+        "title": "Decrease Font Size",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.resetProportions",
+        "title": "Reset Quadrant Proportions (50/50)",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.openConfig",
+        "title": "Open agent-multi-view.json",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.revokeTrust",
+        "title": "Revoke Trusted Commands",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.openSettings",
+        "title": "Settings",
+        "category": "Agent Multi-View"
+      },
+      {
+        "command": "agentMultiView.toggleDetach",
+        "title": "Detach to New Window / Dock Back",
+        "category": "Agent Multi-View"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "agentMultiView.focusQ1",
+        "key": "alt+1",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window')"
+      },
+      {
+        "command": "agentMultiView.focusQ2",
+        "key": "alt+2",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window')"
+      },
+      {
+        "command": "agentMultiView.focusQ3",
+        "key": "alt+3",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window')"
+      },
+      {
+        "command": "agentMultiView.focusQ4",
+        "key": "alt+4",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window')"
+      },
+      {
+        "command": "agentMultiView.toggleZoom",
+        "key": "alt+z",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window')"
+      },
+      {
+        "command": "agentMultiView.jumpToNextWaiting",
+        "key": "alt+n",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window') || agentMultiView.waiting"
+      },
+      {
+        "command": "agentMultiView.quickApprove",
+        "key": "alt+y",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window') || agentMultiView.waiting"
+      },
+      {
+        "command": "agentMultiView.broadcast",
+        "key": "alt+b",
+        "when": "(agentMultiView.focused || focusedView == 'agentMultiView.view' || activeWebviewPanelId == 'agentMultiView.window')"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "**/.vscode/agent-multi-view.json",
+        "url": "./schemas/agent-multi-view.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "typecheck": "tsc -p . --noEmit",
+    "test:unit": "tsc -p tsconfig.test.json && node --test out/test/unit/*.test.js",
+    "test:integration": "npm run build && tsc -p tsconfig.test.json && node out/test/integration/run.js",
+    "test": "npm run typecheck && npm run test:unit && npm run test:integration",
+    "vscode:prepublish": "node esbuild.js --production",
+    "package": "node scripts/fetch-ptys.js && vsce package"
+  },
+  "dependencies": {
+    "@lydell/node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-serialize": "0.13.0",
+    "@xterm/headless": "5.5.0",
+    "@xterm/xterm": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
+    "typescript": "^5.9.3"
+  }
+}
