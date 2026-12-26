@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { execFileSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -43,6 +43,14 @@ describe('shell', () => {
     assert.strictEqual(shellKind('C:\\Windows\\System32\\cmd.exe', 'win32'), 'cmd');
     assert.strictEqual(shellKind('C:\\Program Files\\Git\\bin\\bash.exe', 'win32'), 'posix');
     assert.strictEqual(shellKind('/usr/bin/pwsh', 'linux'), 'powershell');
+  });
+});
+
+describe('cmd quoting', () => {
+  it('passes %VAR% through literally', { skip: process.platform !== 'win32' }, () => {
+    const args = ['-e', 'process.stdout.write(process.argv[1])', '%PATH%'];
+    const line = commandLine({ command: 'node', args }, 'cmd');
+    assert.strictEqual(execSync(line, { shell: 'cmd.exe' }).toString(), '%PATH%');
   });
 });
 
