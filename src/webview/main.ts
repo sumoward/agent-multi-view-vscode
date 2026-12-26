@@ -353,3 +353,4 @@ new ResizeObserver(() => state && render(state)).observe(grid);
 new MutationObserver(() => panes.forEach((p) => p.retheme())).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 post({ type: 'ready' });
+post({ type: 'viewFocus', focused: document.hasFocus() });

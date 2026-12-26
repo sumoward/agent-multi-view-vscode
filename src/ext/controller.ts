@@ -35,6 +35,7 @@ export const DIFF_SCHEME = 'agent-multi-view-diff';
 export class Controller implements vscode.Disposable {
   private readonly panes = new Map<number, Pane>(PANE_IDS.map((id) => [id, { autoStartBlocked: false }]));
   private focused = 1;
+  private viewFocused = false;
   private started = false;
   private post: ((m: ToWebview) => void) | undefined;
   private surfaceReady = false;
@@ -150,6 +151,8 @@ export class Controller implements vscode.Disposable {
   }
 
   private async setViewFocus(focused: boolean): Promise<void> {
+    this.viewFocused = focused;
+    if (focused) this.setFocused(this.focused);
     await vscode.commands.executeCommand('setContext', 'agentMultiView.focused', focused);
   }
 
@@ -318,7 +321,7 @@ export class Controller implements vscode.Disposable {
   private onBell(id: number): void {
     const p = this.pane(id);
     const { enabled, bellTriggersAttention } = this.config.get().attention;
-    if (!enabled || !bellTriggersAttention || this.focused === id || p.attention || !p.session) return;
+    if (!enabled || !bellTriggersAttention || (this.viewFocused && this.focused === id) || p.attention || !p.session) return;
     this.markAttention(id, 'Terminal bell — agent awaiting input', new BellAlert(p.session.recentLines(4)));
   }
 
