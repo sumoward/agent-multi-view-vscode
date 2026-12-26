@@ -2,7 +2,9 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { defaultConfig } from '../../src/core/config';
 import type { AgentMultiViewApi } from '../../src/ext/extension';
+import { applySettings } from '../../src/ext/settingsPanel';
 
 const root = () => vscode.workspace.workspaceFolders![0].uri.fsPath;
 const file = (name: string) => path.join(root(), '.vscode', name);
@@ -86,6 +88,16 @@ suite('Agent Multi-View', () => {
     await until('settings tab', () => vscode.window.tabGroups.all.some((g) => g.tabs.some((t) => t.label === 'Agent Multi-View Settings')));
     await run('openConfig');
     await until('editor', () => !!vscode.window.activeTextEditor?.document.fileName.endsWith('agent-multi-view.json'));
+  });
+
+  test('moves quadrants on the old default to a new default provider', () => {
+    const before = defaultConfig();
+    before.panes[1].provider = 'pi';
+    const form = {
+      provider: 'claude', copilot: 'copilot', claude: 'claude', pi: 'pi', herdr: 'herdr',
+      activeCount: 4, mode: 'adaptive' as const, anchor: 'bottom' as const, globalSize: 12, attention: true, bell: true,
+    };
+    assert.deepStrictEqual(applySettings(before, form).panes.map((p) => p.provider), ['claude', 'pi', 'claude', 'claude']);
   });
 
   test('detaches and docks back', async () => {

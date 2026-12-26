@@ -37,8 +37,11 @@ export function applySettings(c: Config, f: SettingsForm): Config {
     const existing = providers[key] ?? builtin;
     providers[key] = { label: existing.label, command: f[key].trim() || builtin.command, args: existing.args };
   }
+  // Quadrants still on the old default follow the new one.
+  const panes = c.panes.map((x) => (x.provider === c.defaults.provider ? { ...x, provider: f.provider } : x));
   return {
     ...c,
+    panes,
     defaults: { provider: f.provider, providers },
     font: { ...c.font, globalSize: f.globalSize },
     layout: { ...c.layout, activeCount: f.activeCount, mode: f.mode },
