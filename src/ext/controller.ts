@@ -556,9 +556,17 @@ export class Controller implements vscode.Disposable {
     try {
       const { dir, branch } = await createIsolatedWorktree(this.root, id, paneOf(c, id).label, c.worktree);
       this.pane(id).branch = branch;
+      const session = this.pane(id).session;
+      const busy = !!session && this.pane(id).cwd !== dir && session.isBusy();
       this.config.update((x) => withPane(x, id, { cwd: dir }));
       this.refresh();
-      void vscode.window.showInformationMessage(`Isolated Q${id} in worktree ${path.basename(dir)} (${branch})`);
+      const done = `Isolated Q${id} in worktree ${path.basename(dir)} (${branch})`;
+      if (!busy) void vscode.window.showInformationMessage(done);
+      else {
+        void vscode.window
+          .showWarningMessage(`${done}, but the program running in Q${id} is still in the old directory.`, 'Restart Quadrant')
+          .then((answer) => answer && this.restart(id));
+      }
     } catch (e) {
       void vscode.window.showWarningMessage(`Worktree failed: ${e instanceof Error ? e.message : e}`);
     }
