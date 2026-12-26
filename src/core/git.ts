@@ -31,7 +31,12 @@ export async function currentBranch(dir: string): Promise<string | undefined> {
 export async function unifiedDiff(dir: string): Promise<string> {
   if (!isDir(dir)) return '';
   let tracked = await git(dir, 5000, 'diff', '--no-ext-diff', 'HEAD');
-  if (tracked?.code !== 0) tracked = await git(dir, 5000, 'diff', '--no-ext-diff');
+  if (tracked?.code !== 0) {
+    // No commit yet: staged and unstaged patches are separate.
+    const staged = await git(dir, 5000, 'diff', '--no-ext-diff', '--cached');
+    tracked = await git(dir, 5000, 'diff', '--no-ext-diff');
+    if (tracked && staged?.code === 0) tracked.stdout = staged.stdout + tracked.stdout;
+  }
   const status = await git(dir, 3000, 'status', '--short');
   let out = '';
   const summary = status?.code === 0 ? status.stdout.trimEnd() : '';

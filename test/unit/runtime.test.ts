@@ -98,6 +98,7 @@ describe('git', () => {
     git('init', '-b', 'main');
     fs.writeFileSync(path.join(repo, 'a.txt'), 'one\n');
     git('add', 'a.txt');
+    assert.match(await unifiedDiff(repo), /\+one/);
     git('commit', '-m', 'init');
     assert.strictEqual(await currentBranch(repo), 'main');
     assert.match(await unifiedDiff(repo), /No tracked changes yet/);
