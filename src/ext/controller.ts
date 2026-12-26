@@ -25,6 +25,8 @@ interface Pane {
   piStatus?: PiStatus;
   /** Status written before this belongs to a replaced shell. */
   replacedAt?: number;
+  /** The shell an agent was last launched into. */
+  launchedIn?: Session;
   lastTail?: string;
   branch?: string;
   cwd?: string;
@@ -497,8 +499,9 @@ export class Controller implements vscode.Disposable {
     const line = commandLine(providerFor(c, id), session.kind);
     if (!line) return;
     await session.ready;
-    // ConPTY cannot tell a custom prompt from a running program, so Windows is not asked.
-    if (!restarted && process.platform !== 'win32' && session.isBusy()) {
+    // ConPTY cannot tell a custom prompt from a running program, so Windows only asks after an earlier launch.
+    const canTell = process.platform !== 'win32' || this.pane(id).launchedIn === session;
+    if (!restarted && canTell && session.isBusy()) {
       const answer = await vscode.window.showWarningMessage(
         `Q${id} is still running a program; the launch command would be typed into it.`,
         'Restart and Launch',
@@ -516,6 +519,7 @@ export class Controller implements vscode.Disposable {
     if (this.pane(id).session !== session) return;
     this.pane(id).autoStartBlocked = false;
     this.clearAttention(id);
+    this.pane(id).launchedIn = session;
     session.write(`${line}\r`);
   }
 
