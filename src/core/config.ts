@@ -353,6 +353,7 @@ export function executionFingerprint(c: Config): string {
       return JSON.stringify(['AUTO', p.id, p.provider, spec.command, spec.args, p.cwd]);
     }),
     ...custom.map(([key, spec]) => JSON.stringify(['PROV', key, spec.command, spec.args])),
+    ...(custom.length ? c.panes.map((p) => JSON.stringify(['CWD', p.id, p.cwd])) : []),
   ].join('\n');
   return createHash('sha256').update(material).digest('hex');
 }

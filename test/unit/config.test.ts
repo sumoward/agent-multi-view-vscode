@@ -128,3 +128,11 @@ describe('config directory', () => {
     assert.deepStrictEqual(fs.readdirSync(outside), []);
   });
 });
+
+describe('custom provider trust', () => {
+  it('is revoked when a quadrant directory changes', () => {
+    const c = parse({ defaults: { providers: { mine: { label: 'Mine', command: './run', args: [] } } } });
+    assert.notStrictEqual(executionFingerprint(withPane(c, 2, { cwd: 'sub' })), executionFingerprint(c));
+    assert.strictEqual(executionFingerprint(withPane(c, 2, { provider: 'mine' })), executionFingerprint(c));
+  });
+});
