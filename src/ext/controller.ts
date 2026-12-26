@@ -23,6 +23,8 @@ interface Pane {
   attention?: { prompt: string; bell?: BellAlert };
   autoStartBlocked: boolean;
   piStatus?: PiStatus;
+  /** Status written before this belongs to a replaced shell. */
+  replacedAt?: number;
   lastTail?: string;
   branch?: string;
   cwd?: string;
@@ -345,10 +347,11 @@ export class Controller implements vscode.Disposable {
       const p = this.pane(id);
       const cfg = paneOf(c, id);
       const watches = cfg.statusFile !== null || cfg.provider === 'pi' || cfg.provider === 'herdr';
-      const status =
+      let status =
         p.session && this.root && c.attention.enabled && id <= c.layout.activeCount && watches
           ? readFreshStatus(this.root, cfg.statusFile, id)
           : undefined;
+      if (status && p.replacedAt && Date.parse(status.updatedAt!) < p.replacedAt) status = undefined;
       if (JSON.stringify(status) === JSON.stringify(p.piStatus)) continue;
       p.piStatus = status;
       dirty = true;
@@ -396,6 +399,7 @@ export class Controller implements vscode.Disposable {
 
   private spawn(id: number, allowAutoStart: boolean): void {
     const p = this.pane(id);
+    if (p.session) p.replacedAt = Date.now();
     p.session?.dispose();
     Object.assign(p, { session: undefined, spawnError: undefined, attention: undefined, autoStartBlocked: false, piStatus: undefined, lastTail: undefined });
     const cfg = paneOf(this.config.get(), id);
