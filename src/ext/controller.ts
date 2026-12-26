@@ -506,7 +506,7 @@ export class Controller implements vscode.Disposable {
         'Send Anyway',
       );
       if (!answer) return;
-      if (executionFingerprint(c) !== executionFingerprint(this.config.get())) return;
+      if (executionFingerprint(c) !== executionFingerprint(this.config.get()) || !this.isPaneTrusted(id)) return;
       // Re-enter so trust is checked again against the fresh shell.
       if (answer === 'Restart and Launch') {
         this.spawn(id, false);
