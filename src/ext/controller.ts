@@ -492,6 +492,21 @@ export class Controller implements vscode.Disposable {
     this.pane(id).autoStartBlocked = false;
     this.clearAttention(id);
     await session.ready;
+    if (session.isBusy()) {
+      const answer = await vscode.window.showWarningMessage(
+        `Q${id} is still running a program; the launch command would be typed into it.`,
+        'Restart and Launch',
+        'Send Anyway',
+      );
+      if (!answer) return;
+      if (executionFingerprint(c) !== executionFingerprint(this.config.get())) return;
+      // Re-enter so trust is checked again against the fresh shell.
+      if (answer === 'Restart and Launch') {
+        this.spawn(id, false);
+        this.refresh();
+        return this.launch(id);
+      }
+    }
     if (this.pane(id).session === session) session.write(`${line}\r`);
   }
 
