@@ -39,6 +39,7 @@ describe('shell', () => {
     assert.strictEqual(safeCdCommand("/a'b"), `cd -- '/a'\\''b'`);
     assert.strictEqual(safeCdCommand('C:\\x', 'powershell'), `Set-Location -LiteralPath 'C:\\x'`);
     assert.strictEqual(safeCdCommand('a\nb'), undefined);
+    assert.strictEqual(safeCdCommand('x\u2019;calc', 'powershell'), "Set-Location -LiteralPath 'x\u2019\u2019;calc'");
     assert.strictEqual(shellKind('C:\\Windows\\System32\\cmd.exe', 'win32'), 'cmd');
     assert.strictEqual(shellKind('C:\\Program Files\\Git\\bin\\bash.exe', 'win32'), 'posix');
     assert.strictEqual(shellKind('/usr/bin/pwsh', 'linux'), 'powershell');

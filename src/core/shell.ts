@@ -10,9 +10,12 @@ export function shellKind(shellPath: string, platform: NodeJS.Platform = process
 
 const SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/;
 
+// PowerShell treats typographic single quotes as string delimiters too.
+const powershellQuote = (raw: string) => `'${raw.replace(/['\u2018\u2019\u201a\u201b]/g, '$&$&')}'`;
+
 export function shellQuote(raw: string, kind: ShellKind = 'posix'): string {
   if (raw.length > 0 && !raw.startsWith('-') && SAFE.test(raw)) return raw;
-  if (kind === 'powershell') return `'${raw.replace(/'/g, "''")}'`;
+  if (kind === 'powershell') return powershellQuote(raw);
   if (kind === 'cmd') return `"${raw.replace(/"/g, '""')}"`;
   return `'${raw.replace(/'/g, `'\\''`)}'`;
 }
@@ -28,7 +31,7 @@ export function commandLine(spec: { command: string; args: string[] }, kind: She
 
 export function safeCdCommand(targetDir: string, kind: ShellKind = 'posix'): string | undefined {
   if (!targetDir.trim() || /[\x00-\x1f]/.test(targetDir)) return undefined;
-  if (kind === 'powershell') return `Set-Location -LiteralPath '${targetDir.replace(/'/g, "''")}'`;
+  if (kind === 'powershell') return `Set-Location -LiteralPath ${powershellQuote(targetDir)}`;
   if (kind === 'cmd') return targetDir.includes('"') || targetDir.includes('%') ? undefined : `cd /d "${targetDir}"`;
   return `cd -- '${targetDir.replace(/'/g, `'\\''`)}'`;
 }
