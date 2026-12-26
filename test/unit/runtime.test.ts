@@ -47,10 +47,15 @@ describe('shell', () => {
 });
 
 describe('cmd quoting', () => {
-  it('passes %VAR% through literally', { skip: process.platform !== 'win32' }, () => {
-    const args = ['-e', 'process.stdout.write(process.argv[1])', '%PATH%'];
-    const line = commandLine({ command: 'node', args }, 'cmd');
-    assert.strictEqual(execSync(line, { shell: 'cmd.exe' }).toString(), '%PATH%');
+  it('passes %VAR% and backslashes through literally', { skip: process.platform !== 'win32' }, () => {
+    for (const value of ['%PATH%', 'C:\\a\\%x', 'C:\\my dir\\']) {
+      const line = commandLine({ command: 'node', args: ['-e', 'process.stdout.write(process.argv[1])', value] }, 'cmd');
+      assert.strictEqual(execSync(line, { shell: 'cmd.exe' }).toString(), value);
+    }
+  });
+
+  it('doubles backslashes before an inserted quote', () => {
+    assert.strictEqual(commandLine({ command: 'x', args: ['a\\%b', 'c d\\'] }, 'cmd'), 'x "a\\\\"^%"b" "c d\\\\"');
   });
 });
 

@@ -16,8 +16,11 @@ const powershellQuote = (raw: string) => `'${raw.replace(/['\u2018\u2019\u201a\u
 export function shellQuote(raw: string, kind: ShellKind = 'posix'): string {
   if (raw.length > 0 && !raw.startsWith('-') && SAFE.test(raw) && !(kind === 'cmd' && raw.includes('%'))) return raw;
   if (kind === 'powershell') return powershellQuote(raw);
-  // Each % is caret-escaped outside the quotes so cmd does not expand %VAR%.
-  if (kind === 'cmd') return `"${raw.replace(/"/g, '""').replace(/%/g, '"^%"')}"`;
+  if (kind === 'cmd') {
+    // Each % is caret-escaped outside the quotes so cmd does not expand %VAR%. Backslashes before a quote are doubled.
+    const body = raw.replace(/(\\*)("|%|$)/g, (_, slashes, next) => slashes + slashes + (next === '"' ? '""' : next && '"^%"'));
+    return `"${body}"`;
+  }
   return `'${raw.replace(/'/g, `'\\''`)}'`;
 }
 
