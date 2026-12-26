@@ -1,6 +1,7 @@
 import { FitAddon } from '@xterm/addon-fit';
 import { ITheme, Terminal } from '@xterm/xterm';
 import type { FromWebview, GlobalCommand, PaneCommand, PaneView, ToWebview, ViewState } from '../core/protocol';
+import { terminalShortcut } from '../core/shortcuts';
 
 declare function acquireVsCodeApi(): { postMessage(m: FromWebview): void };
 const api = acquireVsCodeApi();
@@ -115,9 +116,15 @@ class Pane {
     new ResizeObserver(() => this.refit()).observe(this.host);
   }
 
-  /** Returns false for keys xterm must leave to VS Code or the browser. */
+  /** Returns false for keys xterm must not handle. */
   private handleKey(e: KeyboardEvent): boolean {
-    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^(Digit[1-4]|Key[ZNYB])$/.test(e.code)) return false;
+    const shortcut = terminalShortcut(e);
+    if (shortcut) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type === 'keydown') post(shortcut);
+      return false;
+    }
     const mod = isMac ? e.metaKey : e.ctrlKey;
     if (mod && e.code === 'KeyC' && this.term.hasSelection()) {
       if (e.type === 'keydown') void navigator.clipboard.writeText(this.term.getSelection());
