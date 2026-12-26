@@ -51,7 +51,7 @@ describe('config', () => {
   });
 
   it('drops unsafe patterns and falls back to the defaults', () => {
-    for (const bad of ['(a+)+', '(.*)*', '(x)\\1', '(?=a)', 'a'.repeat(121), ' ']) assert.ok(!isSafePattern(bad), bad);
+    for (const bad of ['(a+)+', '(a|a)+$', '((a|aa)){9}', '(.*)*', '(x)\\1', '(?=a)', 'a'.repeat(121), ' ']) assert.ok(!isSafePattern(bad), bad);
     assert.deepStrictEqual(parse({ attention: { approvePatterns: ['(a+)+'] } }).attention.approvePatterns, defaultApprovePatterns());
     assert.deepStrictEqual(parse({ attention: { approvePatterns: ['go\\?', 'go\\?'] } }).attention.approvePatterns, ['go\\?']);
   });

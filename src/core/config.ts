@@ -83,9 +83,8 @@ export function isSafePattern(raw: string): boolean {
   if (!raw.trim() || raw.length > MAX_PATTERN_LENGTH) return false;
   if (/[\x00-\x1f]/.test(raw)) return false;
   return ![
-    /\([^)]*[+*][^)]*\)\s*[+*]/,
-    /\(\.\*\)\s*[+*]/,
-    /\(\.\+\)\s*[+*]/,
+    // Any repeated group: nested or overlapping alternatives backtrack exponentially.
+    /\)\s*[+*{]/,
     /\\[1-9]/,
     /\(\?<?[=!]/,
   ].some((r) => r.test(raw));
