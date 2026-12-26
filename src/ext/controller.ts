@@ -496,8 +496,6 @@ export class Controller implements vscode.Disposable {
     if (!session) return;
     const line = commandLine(providerFor(c, id), session.kind);
     if (!line) return;
-    this.pane(id).autoStartBlocked = false;
-    this.clearAttention(id);
     await session.ready;
     // ConPTY cannot tell a custom prompt from a running program, so Windows is not asked.
     if (!restarted && process.platform !== 'win32' && session.isBusy()) {
@@ -515,7 +513,10 @@ export class Controller implements vscode.Disposable {
         return this.launch(id, true);
       }
     }
-    if (this.pane(id).session === session) session.write(`${line}\r`);
+    if (this.pane(id).session !== session) return;
+    this.pane(id).autoStartBlocked = false;
+    this.clearAttention(id);
+    session.write(`${line}\r`);
   }
 
   async broadcast(text?: string): Promise<void> {
