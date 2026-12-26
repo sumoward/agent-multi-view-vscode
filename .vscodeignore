@@ -1,0 +1,14 @@
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!dist/**
+!media/icon.png
+!media/*.svg
+!schemas/**
+!node_modules/@lydell/**/*.js
+!node_modules/@lydell/**/*.node
+!node_modules/@lydell/**/spawn-helper
+!node_modules/@lydell/**/package.json
+!node_modules/@lydell/node-pty/LICENSE

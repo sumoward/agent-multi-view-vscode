@@ -1,0 +1,34 @@
+export type ShellKind = 'posix' | 'powershell' | 'cmd';
+
+export function shellKind(shellPath: string, platform: NodeJS.Platform = process.platform): ShellKind {
+  const name = shellPath.split(/[\\/]/).pop()!.toLowerCase().replace(/\.exe$/, '');
+  if (name === 'pwsh' || name === 'powershell') return 'powershell';
+  if (name === 'cmd') return 'cmd';
+  if (platform === 'win32' && !['bash', 'sh', 'zsh', 'fish'].includes(name)) return 'powershell';
+  return 'posix';
+}
+
+const SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/;
+
+export function shellQuote(raw: string, kind: ShellKind = 'posix'): string {
+  if (raw.length > 0 && !raw.startsWith('-') && SAFE.test(raw)) return raw;
+  if (kind === 'powershell') return `'${raw.replace(/'/g, "''")}'`;
+  if (kind === 'cmd') return `"${raw.replace(/"/g, '""')}"`;
+  return `'${raw.replace(/'/g, `'\\''`)}'`;
+}
+
+export function commandLine(spec: { command: string; args: string[] }, kind: ShellKind = 'posix'): string {
+  const parts: string[] = [];
+  if (spec.command.trim()) parts.push(shellQuote(spec.command.trim(), kind));
+  for (const a of spec.args) if (a.trim()) parts.push(shellQuote(a, kind));
+  const line = parts.join(' ');
+  // PowerShell only evaluates a quoted command name when invoked with the call operator.
+  return kind === 'powershell' && line.startsWith("'") ? `& ${line}` : line;
+}
+
+export function safeCdCommand(targetDir: string, kind: ShellKind = 'posix'): string | undefined {
+  if (!targetDir.trim() || /[\x00-\x1f]/.test(targetDir)) return undefined;
+  if (kind === 'powershell') return `Set-Location -LiteralPath '${targetDir.replace(/'/g, "''")}'`;
+  if (kind === 'cmd') return targetDir.includes('"') || targetDir.includes('%') ? undefined : `cd /d "${targetDir}"`;
+  return `cd -- '${targetDir.replace(/'/g, `'\\''`)}'`;
+}
