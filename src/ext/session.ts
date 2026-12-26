@@ -45,6 +45,8 @@ export class Session {
     for (const [k, v] of Object.entries(process.env)) if (v !== undefined) env[k] = v;
     delete env.ELECTRON_RUN_AS_NODE;
     Object.assign(env, { TERM: 'xterm-256color', COLORTERM: 'truecolor', TERM_PROGRAM: 'agent-multi-view' });
+    // Otherwise cmd.exe runs a repository's copilot.bat ahead of the installed agent.
+    if (this.kind === 'cmd') env.NoDefaultCurrentDirectoryInExePath = '1';
     this.proc = pty.spawn(shell, process.platform === 'darwin' ? ['-l'] : [], {
       name: 'xterm-256color',
       cols: 80,
