@@ -22,6 +22,7 @@ export class Surfaces implements vscode.WebviewViewProvider, vscode.Disposable {
   private mode: Config['window']['mode'] = 'docked';
   private readonly disposables: vscode.Disposable[] = [];
   private controllerInstance: Controller | undefined;
+  private disposing = false;
 
   constructor(private readonly context: vscode.ExtensionContext, private readonly createController: () => Controller) {}
 
@@ -94,6 +95,7 @@ export class Surfaces implements vscode.WebviewViewProvider, vscode.Disposable {
     this.controller.attach(post);
     panel.onDidDispose(() => {
       this.panel = undefined;
+      if (this.disposing) return;
       this.controller.detachSurface(post);
       this.redock?.();
       if (this.controller.config.get().window.mode !== 'docked') {
@@ -127,6 +129,7 @@ export class Surfaces implements vscode.WebviewViewProvider, vscode.Disposable {
   }
 
   dispose(): void {
+    this.disposing = true;
     this.panel?.dispose();
     this.disposables.forEach((d) => d.dispose());
     this.controllerInstance?.dispose();
