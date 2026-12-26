@@ -56,6 +56,10 @@ Auto-start and custom or overridden provider commands from the workspace config 
 - Settings live in their own page (⚙) rather than in VS Code's Settings editor, and write to the project config.
 - Config and status files live in `.vscode/` instead of `.idea/`.
 
+## Known limitations
+
+- Moving the panel to a narrow left dock and back can leave fragments of old Bash prompts above the current prompt; this also happens in VS Code's built-in terminal.
+
 ## Develop
 
 ```sh
