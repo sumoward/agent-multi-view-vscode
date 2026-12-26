@@ -119,6 +119,7 @@ export class Session {
     if (process.platform === 'win32') {
       // ConPTY cannot report the foreground process; only a visible shell prompt counts as idle.
       const last = this.recentLines(1)[0] ?? '';
+      if (this.kind === 'posix') return !/\$$/.test(last); // Git Bash
       return !/^(PS )?[A-Za-z]:\\[^>]*>\s*$/.test(last);
     }
     const base = (p: string) => path.basename(p).replace(/^-/, '');

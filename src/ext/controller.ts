@@ -487,7 +487,7 @@ export class Controller implements vscode.Disposable {
     );
   }
 
-  async launch(id: number): Promise<void> {
+  async launch(id: number, restarted = false): Promise<void> {
     const c = this.config.get();
     if (!this.isPaneTrusted(id, c) && !(await this.requestTrust(c))) return;
     // The config may have changed while the trust prompt was open.
@@ -499,7 +499,8 @@ export class Controller implements vscode.Disposable {
     this.pane(id).autoStartBlocked = false;
     this.clearAttention(id);
     await session.ready;
-    if (session.isBusy()) {
+    // ConPTY cannot tell a custom prompt from a running program, so Windows is not asked.
+    if (!restarted && process.platform !== 'win32' && session.isBusy()) {
       const answer = await vscode.window.showWarningMessage(
         `Q${id} is still running a program; the launch command would be typed into it.`,
         'Restart and Launch',
@@ -511,7 +512,7 @@ export class Controller implements vscode.Disposable {
       if (answer === 'Restart and Launch') {
         this.spawn(id, false);
         this.refresh();
-        return this.launch(id);
+        return this.launch(id, true);
       }
     }
     if (this.pane(id).session === session) session.write(`${line}\r`);
