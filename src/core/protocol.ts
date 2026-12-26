@@ -39,7 +39,7 @@ export type ToWebview =
   | { type: 'focus'; id: number };
 
 export type PaneCommand = 'menu' | 'launch' | 'worktree' | 'diff' | 'fontDown' | 'fontUp' | 'zoom' | 'rename' | 'approve' | 'deny' | 'activate';
-export type GlobalCommand = 'mode' | 'jump' | 'broadcast' | 'fontDown' | 'fontUp' | 'reset' | 'zoom' | 'detach' | 'json' | 'settings';
+export type GlobalCommand = 'mode' | 'jump' | 'quickApprove' | 'broadcast' | 'fontDown' | 'fontUp' | 'reset' | 'zoom' | 'detach' | 'json' | 'settings';
 
 export type FromWebview =
   | { type: 'ready' }
@@ -49,5 +49,6 @@ export type FromWebview =
   | { type: 'input'; id: number; data: string }
   | { type: 'resize'; id: number; cols: number; rows: number }
   | { type: 'focus'; id: number }
+  | { type: 'focusQuadrant'; id: number }
   | { type: 'viewFocus'; focused: boolean }
   | { type: 'ratios'; rowRatio: number; topColRatio: number; botColRatio: number };

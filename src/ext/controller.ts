@@ -134,6 +134,9 @@ export class Controller implements vscode.Disposable {
       case 'focus':
         this.setFocused(m.id);
         return;
+      case 'focusQuadrant':
+        this.focusQuadrant(m.id);
+        return;
       case 'viewFocus':
         return this.setViewFocus(m.focused);
       case 'count':
@@ -183,6 +186,7 @@ export class Controller implements vscode.Disposable {
     const actions: Record<GlobalCommand, () => unknown> = {
       mode: () => this.toggleMode(),
       jump: () => this.jumpToNextWaiting(),
+      quickApprove: () => this.quickApprove(),
       broadcast: () => this.broadcast(),
       fontDown: () => this.globalFont(-1),
       fontUp: () => this.globalFont(1),
