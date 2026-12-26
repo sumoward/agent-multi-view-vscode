@@ -117,3 +117,14 @@ describe('config file', () => {
     assert.deepStrictEqual(fs.readdirSync(path.dirname(file)), ['agent-multi-view.json']);
   });
 });
+
+describe('config directory', () => {
+  it('is not written through a link that leaves the workspace', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'amv-root-'));
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'amv-out-'));
+    fs.symlinkSync(outside, path.join(root, '.vscode'), 'junction');
+    const file = new ConfigFile(path.join(root, '.vscode', 'agent-multi-view.json'), root);
+    assert.throws(() => file.writeIfUnchanged(defaultConfig()), /outside the workspace/);
+    assert.deepStrictEqual(fs.readdirSync(outside), []);
+  });
+});

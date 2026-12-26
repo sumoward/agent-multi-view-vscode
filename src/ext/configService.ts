@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { Config, CONFIG_DIR, CONFIG_FILENAME, defaultConfig, normalize, SCHEMA_FILENAME, toJson } from '../core/config';
-import { ConfigFile, writeAtomically } from '../core/configFile';
+import { assertInside, ConfigFile, writeAtomically } from '../core/configFile';
 
 /** Owns `.vscode/agent-multi-view.json`: debounced atomic writes and live hot-reload. */
 export class ConfigService implements vscode.Disposable {
@@ -16,7 +16,7 @@ export class ConfigService implements vscode.Disposable {
 
   constructor(private readonly root: string | undefined, private readonly schemaSource: string, private readonly log: vscode.OutputChannel) {
     if (!root) return;
-    this.file = new ConfigFile(path.join(root, CONFIG_DIR, CONFIG_FILENAME));
+    this.file = new ConfigFile(path.join(root, CONFIG_DIR, CONFIG_FILENAME), root);
     try {
       this.writeSchema();
       if (!fs.existsSync(this.file.path)) this.file.writeIfUnchanged(this.config);
@@ -83,6 +83,7 @@ export class ConfigService implements vscode.Disposable {
 
   private writeSchema(): void {
     const target = path.join(this.root!, CONFIG_DIR, SCHEMA_FILENAME);
+    assertInside(this.root!, path.dirname(target));
     const schema = fs.readFileSync(this.schemaSource);
     if (fs.existsSync(target) && fs.readFileSync(target).equals(schema)) return;
     fs.mkdirSync(path.dirname(target), { recursive: true });

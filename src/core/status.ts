@@ -55,7 +55,7 @@ export function parseStatus(raw: string): PiStatus | undefined {
   };
 }
 
-const isWithin = (root: string, candidate: string) => {
+export const isWithin = (root: string, candidate: string) => {
   const rel = path.relative(root, candidate);
   return rel === '' || (!rel.startsWith(`..${path.sep}`) && rel !== '..' && !path.isAbsolute(rel));
 };
